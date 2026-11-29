@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Search</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #111;
+      color: #eee;
+      font-family: sans-serif;
+    }
+    #status {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
+    iframe {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+      z-index: 2;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.7/dist/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist/scramjet.all.js"></script>
+</head>
+<body>
+  <p id="status">Loading DuckDuckGo...</p>
+  <iframe id="frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+
+  <script>
+    const basePath = new URL("./", location.href).pathname;
+    const { ScramjetController } = $scramjetLoadController();
+    const scramjet = new ScramjetController({
+      prefix: basePath + "scramjet/",
+      files: {
+        wasm: "https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist/scramjet.wasm.wasm",
+        all: "https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist/scramjet.all.js",
+        sync: "https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist/scramjet.sync.js",
+      },
+    });
+
+    (async () => {
+      const status = document.getElementById("status");
+      const frame = document.getElementById("frame");
+
+      try {
+        await scramjet.init();
+        await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        await navigator.serviceWorker.ready;
+
+        const connection = new BareMux.BareMuxConnection(
+          new URL("baremux/worker.js", location.href).href
+        );
+        await connection.setTransport(
+          "https://cdn.jsdelivr.net/npm/@mercuryworkshop/libcurl-transport@1.5.2/dist/index.mjs",
+          [{ wisp: "wss://wisp.mercurywork.shop/" }]
+        );
+
+        frame.src = scramjet.encodeUrl("https://duckduckgo.com");
+        frame.style.display = "block";
+        status.style.display = "none";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+importScripts("https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist/scramjet.all.js");
+
+const { ScramjetServiceWorker } = $scramjetLoadWorker();
+const scramjet = new ScramjetServiceWorker();
+
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    (async () => {
+      await scramjet.loadConfig();
+      return scramjet.route(event) ? scramjet.fetch(event) : fetch(event.request);
+    })()
+  );
+});
