@@ -37,11 +37,13 @@
 </head>
 <body>
   <p id="status">Loading DuckDuckGo...</p>
-  <iframe id="frame"></iframe>
+  <iframe id="frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
 
   <script>
+    const basePath = new URL("./", location.href).pathname;
     const { ScramjetController } = $scramjetLoadController();
     const scramjet = new ScramjetController({
+      prefix: basePath + "scramjet/",
       files: {
         wasm: "https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist/scramjet.wasm.wasm",
         all: "https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist/scramjet.all.js",
@@ -56,6 +58,7 @@
       try {
         await scramjet.init();
         await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        await navigator.serviceWorker.ready;
 
         const connection = new BareMux.BareMuxConnection(
           new URL("baremux/worker.js", location.href).href
