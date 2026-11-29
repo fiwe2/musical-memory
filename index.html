@@ -57,24 +57,10 @@
 
       try {
         await scramjet.init();
+
         await navigator.serviceWorker.register("./sw.js", { scope: "./" });
         await navigator.serviceWorker.ready;
 
-        const connection = new BareMux.BareMuxConnection(
-          new URL("baremux/worker.js", location.href).href
-        );
-        await connection.setTransport(
-          "https://cdn.jsdelivr.net/npm/@mercuryworkshop/libcurl-transport@1.5.2/dist/index.mjs",
-          [{ wisp: "wss://wisp.mercurywork.shop/" }]
-        );
-
-        frame.src = scramjet.encodeUrl("https://duckduckgo.com");
-        frame.style.display = "block";
-        status.style.display = "none";
-      } catch (err) {
-        status.textContent = "Error: " + err.message;
-      }
-    })();
-  </script>
-</body>
-</html>
+        if (!navigator.serviceWorker.controller) {
+          await new Promise((resolve) => {
+            navigator.serviceWorker
