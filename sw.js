@@ -1,1 +1,62 @@
-const B=location.pathname.replace(/[^/]*$/,""),J="https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.";self.$scramjet={files:{wasm:J+"wasm.wasm",sync:J+"sync.js"}};importScripts(J+"all.js","https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux/dist/index.js");const{ScramjetServiceWorker:W}=$scramjetLoadWorker(),j=new W({prefix:B+"scramjet/"});oninstall=()=>skipWaiting();onactivate=()=>clients.claim();onfetch=e=>e.respondWith((async()=>{await j.loadConfig();return j.route(e)?j.fetch(e):fetch(e.request)})());j.addEventListener("request",e=>{e.response=(async()=>{if(!j.client){let c=new BareMux.BareMuxConnection(B+"bareworker.js");await c.setTransport("https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs",[{wisp:"wss://glseries.net/wisp/"}]);j.client=c}return j.client.fetch(e.url,{method:e.method,body:e.body,headers:e.requestHeaders,credentials:"include",mode:e.mode==="cors"?e.mode:"same-origin",cache:e.cache,redirect:"manual",duplex:"half"})})()})
+const basePath = location.pathname.replace(/[^/]*$/, "");
+const sjBase = "https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.";
+const wispUrl = "wss://anura.pro/wisp/";
+
+self.$scramjet = {
+  files: {
+    wasm: sjBase + "wasm.wasm",
+    sync: sjBase + "sync.js"
+  }
+};
+
+importScripts(
+  sjBase + "all.js",
+  "https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.7/dist/index.js"
+);
+
+const { ScramjetServiceWorker } = $scramjetLoadWorker();
+const scramjet = new ScramjetServiceWorker({
+  prefix: basePath + "scramjet/"
+});
+
+self.addEventListener("install", () => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", () => {
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    (async () => {
+      await scramjet.loadConfig();
+      scramjet.config.prefix = basePath + "scramjet/";
+      return scramjet.route(event) ? scramjet.fetch(event) : fetch(event.request);
+    })()
+  );
+});
+
+scramjet.addEventListener("request", (event) => {
+  event.response = (async () => {
+    if (!scramjet.client) {
+      const connection = new BareMux.BareMuxConnection(basePath + "bareworker.js");
+      await connection.setTransport(
+        "https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs",
+        [{ wisp: wispUrl }]
+      );
+      scramjet.client = connection;
+    }
+
+    return scramjet.client.fetch(event.url, {
+      method: event.method,
+      body: event.body,
+      headers: event.requestHeaders,
+      credentials: "include",
+      mode: event.mode === "cors" ? event.mode : "same-origin",
+      cache: event.cache,
+      redirect: "manual",
+      duplex: "half"
+    });
+  })();
+});
