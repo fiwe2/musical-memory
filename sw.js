@@ -7,7 +7,13 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       await scramjet.loadConfig();
-      return scramjet.route(event) ? scramjet.fetch(event) : fetch(event.request);
+      const scopePath = new URL(self.registration.scope).pathname;
+      scramjet.config.prefix = scopePath + "scramjet/";
+
+      if (scramjet.route(event)) {
+        return scramjet.fetch(event);
+      }
+      return fetch(event.request);
     })()
   );
 });
