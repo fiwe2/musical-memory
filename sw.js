@@ -15,6 +15,10 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       await scramjet.loadConfig();
+      const scopePath = new URL(self.registration.scope).pathname;
+      scramjet.config = scramjet.config || {};
+      scramjet.config.prefix = scopePath + "scramjet/";
+
       if (scramjet.route(event)) {
         return scramjet.fetch(event);
       }
