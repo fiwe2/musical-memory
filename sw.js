@@ -40,7 +40,7 @@ self.addEventListener("fetch", (event) => {
 scramjet.addEventListener("request", (event) => {
   event.response = (async () => {
     if (!scramjet.client) {
-      const connection = new BareMux.BareMuxConnection(basePath + "bareworker.js");
+      const connection = new BareMux.BareMuxConnection(basePath + "baremux/worker.js");
       await connection.setTransport(
         "https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs",
         [{ wisp: wispUrl }]
